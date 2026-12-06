@@ -29,7 +29,13 @@ export default function SignupPage() {
   async function onSubmit(values: SignupFormValues) {
     setServerError(null);
     try {
-      const result = await signupUser(values);
+      // Attribution comes from marketing links (see libs/funnel.ts). Read
+      // from the URL at submit time; the API validates it.
+      const query = new URLSearchParams(window.location.search);
+      const result = await signupUser(values, {
+        source: query.get('source') ?? undefined,
+        plan: (query.get('plan') ?? undefined) as 'free' | 'premium' | undefined,
+      });
       if (result.data?.requiresEmailConfirmation) {
         router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
       } else {

@@ -5,7 +5,7 @@ import {
   errorResponse,
   handleSupabaseAuthError,
 } from '@/libs/apiHelpers';
-import { signupSchema } from '@/libs/validations/auth';
+import { signupSchema, signupAttributionSchema } from '@/libs/validations/auth';
 import { AuthError } from '@supabase/supabase-js';
 import { ZodError } from 'zod';
 
@@ -13,6 +13,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { email, password, fullName } = signupSchema.parse(body);
+    const { source, plan } = signupAttributionSchema.parse(body);
 
     const supabase = await createSupabaseServerClient();
 
@@ -25,7 +26,11 @@ export async function POST(request: NextRequest) {
       email,
       password,
       options: {
-        data: { full_name: fullName },
+        data: {
+          full_name: fullName,
+          ...(source && { signup_source: source }),
+          ...(plan && { signup_plan: plan }),
+        },
         emailRedirectTo: `${appUrl}/auth/callback`,
       },
     });

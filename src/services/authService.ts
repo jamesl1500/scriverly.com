@@ -13,6 +13,7 @@ import type { AxiosError } from 'axios';
 import type {
   LoginFormValues,
   SignupFormValues,
+  SignupAttribution,
   ForgotPasswordFormValues,
   ResetPasswordFormValues,
 } from '@/libs/validations/auth';
@@ -32,8 +33,8 @@ export async function loginUser(values: LoginFormValues) {
   return data;
 }
 
-export async function signupUser(values: SignupFormValues) {
-  const { data } = await apiClient.post('/auth/signup', values);
+export async function signupUser(values: SignupFormValues, attribution?: SignupAttribution) {
+  const { data } = await apiClient.post('/auth/signup', { ...values, ...attribution });
   return data;
 }
 
