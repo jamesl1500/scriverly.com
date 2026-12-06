@@ -9,6 +9,7 @@ import { User, Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { signupSchema, type SignupFormValues } from '@/libs/validations/auth';
 import { Button, Input, FormField, Logo } from '@/components/ui';
+import { startCheckout } from '@/libs/billingClient';
 import { signupUser, getAuthError } from '@/services/authService';
 import styles from '@/styles/layouts/auth-layout.module.scss';
 
@@ -32,12 +33,16 @@ export default function SignupPage() {
       // Attribution comes from marketing links (see libs/funnel.ts). Read
       // from the URL at submit time; the API validates it.
       const query = new URLSearchParams(window.location.search);
+      const plan = query.get('plan') === 'premium' ? 'premium' : undefined;
       const result = await signupUser(values, {
         source: query.get('source') ?? undefined,
-        plan: (query.get('plan') ?? undefined) as 'free' | 'premium' | undefined,
+        plan,
       });
       if (result.data?.requiresEmailConfirmation) {
         router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
+      } else if (plan === 'premium') {
+        // Already signed in (email confirmation is off): go straight to payment.
+        startCheckout();
       } else {
         router.push('/dashboard');
       }

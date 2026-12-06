@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { X, Sparkles, CheckCircle2, Zap } from 'lucide-react';
 import { PREMIUM_PRICE_USD } from '@/config/consts';
 import styles from '@/styles/components/UpgradeModal.module.scss';
+import { startCheckout } from '@/libs/billingClient';
 
 interface UpgradeModalProps {
   /** 'analysis' | 'outline' — which feature hit its limit */
@@ -24,8 +25,7 @@ export default function UpgradeModal({ feature, used, limit, onClose }: UpgradeM
 
   async function handleUpgrade() {
     setLoading(true);
-    // Redirect to checkout — server-side route returns a 303 to Stripe
-    window.location.href = '/api/billing/checkout';
+    startCheckout();
   }
 
   return (

@@ -13,8 +13,11 @@ import {
   type OnboardingProfileInput,
 } from '@/libs/validations/onboarding';
 import styles from '@/styles/components/OnboardingForm.module.scss';
+import { startCheckout } from '@/libs/billingClient';
 
 interface OnboardingFormProps {
+  /** Send the user to Stripe Checkout once the profile is saved. */
+  upgradeToPremium?: boolean;
   initialData: {
     fullName: string;
     username: string;
@@ -23,7 +26,7 @@ interface OnboardingFormProps {
   };
 }
 
-export default function OnboardingForm({ initialData }: OnboardingFormProps) {
+export default function OnboardingForm({ initialData, upgradeToPremium = false }: OnboardingFormProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarPreview, setAvatarPreview] = useState<string>(initialData.avatarUrl);
@@ -71,7 +74,11 @@ export default function OnboardingForm({ initialData }: OnboardingFormProps) {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       setSuccess(true);
-      router.push('/dashboard');
+      if (upgradeToPremium) {
+        startCheckout();
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err: unknown) {
       const message =
         (err as { response?: { data?: { error?: string } } })?.response?.data
