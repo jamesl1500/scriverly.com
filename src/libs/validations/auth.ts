@@ -93,6 +93,18 @@ export const resetPasswordSchema = z
  * Type definitions for form values:
  */
 export type LoginFormValues = z.infer<typeof loginSchema>;
+/**
+ * Marketing attribution sent alongside signup (see libs/funnel.ts).
+ * Each field is optional and falls back to undefined when malformed, so bad
+ * attribution can never block a signup.
+ */
+export const signupAttributionSchema = z.object({
+  source: z.string().regex(/^[a-z0-9_-]{1,64}$/i).optional().catch(undefined),
+  plan: z.enum(['free', 'premium']).optional().catch(undefined),
+});
+
+export type SignupAttribution = z.infer<typeof signupAttributionSchema>;
+
 export type SignupFormValues = z.infer<typeof signupSchema>;
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;

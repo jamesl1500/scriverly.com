@@ -37,6 +37,39 @@ describe('POST /api/auth/signup', () => {
     vi.unstubAllEnvs();
   });
 
+  it('stores valid marketing attribution in user metadata', async () => {
+    signUp.mockResolvedValue({
+      data: { user: { id: 'user-1', identities: [{ id: 'identity-1' }] }, session: null },
+      error: null,
+    });
+
+    await POST(makeRequest({ ...validBody, source: 'pricing', plan: 'premium' }));
+
+    expect(signUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: expect.objectContaining({
+          data: { full_name: validBody.fullName, signup_source: 'pricing', signup_plan: 'premium' },
+        }),
+      }),
+    );
+  });
+
+  it('ignores malformed attribution instead of failing signup', async () => {
+    signUp.mockResolvedValue({
+      data: { user: { id: 'user-1', identities: [{ id: 'identity-1' }] }, session: null },
+      error: null,
+    });
+
+    const res = await POST(makeRequest({ ...validBody, source: '<script>', plan: 'enterprise' }));
+
+    expect(res.status).toBe(201);
+    expect(signUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: expect.objectContaining({ data: { full_name: validBody.fullName } }),
+      }),
+    );
+  });
+
   it('creates a user and reports that email confirmation is required', async () => {
     signUp.mockResolvedValue({
       data: { user: { id: 'user-1', identities: [{ id: 'identity-1' }] }, session: null },

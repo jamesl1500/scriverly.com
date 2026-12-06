@@ -14,7 +14,7 @@ export default async function OnboardingPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('full_name, username, avatar_url, bio, onboarding_completed')
+    .select('full_name, username, avatar_url, bio, onboarding_completed, plan')
     .eq('user_id', user.id)
     .single();
 
@@ -22,8 +22,13 @@ export default async function OnboardingPage() {
     redirect('/dashboard');
   }
 
+  // Set at signup when the visitor came from a Premium call to action.
+  const upgradeToPremium =
+    user.user_metadata?.signup_plan === 'premium' && profile?.plan !== 'premium';
+
   return (
     <OnboardingForm
+      upgradeToPremium={upgradeToPremium}
       initialData={{
         fullName: profile?.full_name ?? '',
         username: profile?.username == null ? '' : profile.username,
