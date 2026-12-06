@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { audiences } from '@/content/audiences';
+import { signupHref } from '@/libs/funnel';
 import Logo from '@/components/ui/Logo/Logo';
 import styles from '@/styles/layouts/marketing-layout.module.scss';
 
@@ -23,8 +25,18 @@ export default function MarketingFooter() {
               <Link href="/features/essay-outline-generator" className={styles.footerLink}>Outline generator</Link>
               <Link href="/features/grammar-and-style-checker" className={styles.footerLink}>Grammar and style</Link>
               <Link href="/guides" className={styles.footerLink}>Writing guides</Link>
-              <Link href="/signup" className={styles.footerLink}>Get started</Link>
+              <Link href="/pricing" className={styles.footerLink}>Pricing</Link>
+              <Link href={signupHref({ source: 'footer' })} className={styles.footerLink}>Get started</Link>
               <Link href="/login" className={styles.footerLink}>Log in</Link>
+            </div>
+          </div>
+
+          <div className={styles.footerCol}>
+            <span className={styles.footerColLabel}>Who it&apos;s for</span>
+            <div className={styles.footerColLinks}>
+              {audiences.map(a => (
+                <Link key={a.slug} href={`/for/${a.slug}`} className={styles.footerLink}>{a.label}</Link>
+              ))}
             </div>
           </div>
 
@@ -58,7 +70,7 @@ export default function MarketingFooter() {
 
         <div className={styles.footerBottom}>
           <span className={styles.footerCopy}>
-            &copy; {year} Scriverly. All rights reserved. Created by <Link href="https://lattentechnologies.com" className={styles.footerLegalLink}>Latten Technologies</Link>.
+            &copy; {year} Scriverly. All rights reserved. Created by <Link href="https://www.foundryframe.com" className={styles.footerLegalLink}>Foundry Frame</Link>.
           </span>
           <div className={styles.footerLegal}>
             <Link href="/terms" className={styles.footerLegalLink}>Terms</Link>

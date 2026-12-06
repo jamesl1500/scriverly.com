@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Sparkles, BookOpen, FileText, BarChart2, ArrowRight } from 'lucide-react';
+import { ContentCards } from '@/components/marketing/ContentArticle';
 import MarketingNav from '@/components/marketing/MarketingNav';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import styles from '@/styles/layouts/marketing-layout.module.scss';
 import page from '@/styles/pages/marketing.module.scss';
 import { FREE_ANALYSIS_LIMIT, FREE_OUTLINE_LIMIT, PREMIUM_PRICE_USD } from '@/config/consts';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/config/site';
+import { audiences } from '@/content/audiences';
+import { signupHref } from '@/libs/funnel';
 import { jsonLd, pageMetadata } from '@/libs/seo';
 
 // Title and description fall back to the root layout's defaults.
@@ -124,11 +127,11 @@ export default function HomePage() {
               Real-time feedback, smart outlines, and style guidance — all tailored to your essay type and academic level.
             </p>
             <div className={page.heroActions}>
-              <Link href="/signup" className={page.heroPrimary}>
+              <Link href={signupHref({ source: 'home-hero' })} className={page.heroPrimary}>
                 Get started free
               </Link>
-              <Link href="/about" className={page.heroSecondary}>
-                Learn more <ArrowRight size={15} aria-hidden="true" />
+              <Link href="/pricing" className={page.heroSecondary}>
+                See pricing <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
             <p className={page.heroNote}>No credit card required.</p>
@@ -177,6 +180,21 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ── Audiences ────────────────────────────── */}
+        <section className={page.features}>
+          <div className={page.container}>
+            <p className={page.sectionLabel}>Who it&apos;s for</p>
+            <h2 className={page.sectionTitle}>Made for the way you write</h2>
+            <ContentCards
+              cards={audiences.map(a => ({
+                href:  `/for/${a.slug}`,
+                title: a.label,
+                desc:  a.description,
+              }))}
+            />
+          </div>
+        </section>
+
         {/* ── FAQ ──────────────────────────────────── */}
         <section className={page.faq}>
           <div className={page.container}>
@@ -201,7 +219,7 @@ export default function HomePage() {
               Join students and academics who use Scriverly to write clearer, more structured essays.
             </p>
             <div className={page.heroActions}>
-              <Link href="/signup" className={page.heroPrimary}>
+              <Link href={signupHref({ source: 'home-footer' })} className={page.heroPrimary}>
                 Create a free account
               </Link>
             </div>

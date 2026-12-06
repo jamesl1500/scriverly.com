@@ -1106,3 +1106,103 @@
   background-color: rgba(v.$color-error, 0.1);
   color: v.$color-error;
 }
+
+// ===== Pricing =====
+
+.centered {
+  text-align: center;
+
+  p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.pricingGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: v.$space-6;
+  max-width: 52rem;
+  margin: 0 auto v.$space-12;
+
+  @include m.md {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.planCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-4;
+  background-color: v.$color-bg-card;
+  border: 1px solid v.$color-border;
+  border-radius: v.$radius-lg;
+  padding: v.$space-8;
+}
+
+.planCardFeatured {
+  border-color: v.$color-accent;
+  box-shadow: v.$shadow-md;
+}
+
+.planBadge {
+  position: absolute;
+  top: v.$space-4;
+  right: v.$space-4;
+  font-size: v.$font-size-xs;
+  font-weight: v.$font-weight-semibold;
+  color: v.$color-accent;
+  background-color: v.$color-accent-light;
+  border-radius: v.$radius-md;
+  padding: v.$space-1 v.$space-3;
+}
+
+.planName {
+  font-size: v.$font-size-lg;
+  font-weight: v.$font-weight-semibold;
+  color: v.$color-text-primary;
+}
+
+.planPrice {
+  font-size: v.$font-size-3xl;
+  font-weight: v.$font-weight-bold;
+  color: v.$color-text-primary;
+  letter-spacing: v.$tracking-tight;
+
+  span {
+    font-size: v.$font-size-sm;
+    font-weight: v.$font-weight-regular;
+    color: v.$color-text-secondary;
+  }
+}
+
+.planBlurb {
+  font-size: v.$font-size-sm;
+  color: v.$color-text-secondary;
+  line-height: v.$line-height-relaxed;
+}
+
+.planPerks {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-3;
+  margin-top: v.$space-2;
+  padding-top: v.$space-6;
+  border-top: 1px solid v.$color-border;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: v.$space-3;
+    font-size: v.$font-size-sm;
+    color: v.$color-text-secondary;
+    line-height: v.$line-height-relaxed;
+  }
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+    color: v.$color-accent;
+  }
+}

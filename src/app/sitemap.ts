@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/config/site';
 import { features } from '@/content/features';
+import { audiences } from '@/content/audiences';
 import { guides } from '@/content/guides';
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -12,6 +13,8 @@ const staticRoutes: Array<{
 }> = [
   { path: '/', changeFrequency: 'weekly', priority: 1 },
   { path: '/features', changeFrequency: 'monthly', priority: 0.9 },
+  { path: '/pricing', changeFrequency: 'monthly', priority: 0.9 },
+  { path: '/for', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/guides', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/about', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/changelog', changeFrequency: 'weekly', priority: 0.5 },
@@ -39,6 +42,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/features/${slug}`,
       changeFrequency: 'monthly',
       priority: 0.9,
+    })),
+    ...audiences.map(({ slug }): Entry => ({
+      url: `${SITE_URL}/for/${slug}`,
+      changeFrequency: 'monthly',
+      priority: 0.8,
     })),
     ...guides.map(({ slug, updated }): Entry => ({
       url: `${SITE_URL}/guides/${slug}`,
