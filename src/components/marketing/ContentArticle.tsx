@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { ContentPage } from '@/content/types';
 import { SITE_URL } from '@/config/site';
+import { signupHref } from '@/libs/funnel';
 import { jsonLd } from '@/libs/seo';
 import page from '@/styles/pages/marketing.module.scss';
 
@@ -105,12 +106,12 @@ export function ContentCards({ heading, cards }: { heading?: string; cards: Card
 }
 
 /** Closing call to action shared by content pages. */
-export function ContentCta({ title, text }: { title: string; text: string }) {
+export function ContentCta({ title, text, source = 'content' }: { title: string; text: string; source?: string }) {
   return (
     <div className={page.contentCta}>
       <h2 className={page.contentCtaTitle}>{title}</h2>
       <p className={page.contentCtaText}>{text}</p>
-      <Link href="/signup" className={page.heroPrimary}>
+      <Link href={signupHref({ source })} className={page.heroPrimary}>
         Get started free
       </Link>
     </div>

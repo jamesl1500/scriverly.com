@@ -34,6 +34,7 @@ export default function GuidesPage() {
         />
 
         <ContentCta
+          source="guides-index"
           title="Write your next essay with feedback built in"
           text="Scriverly gives you an outline, a score, and specific improvements as you write."
         />

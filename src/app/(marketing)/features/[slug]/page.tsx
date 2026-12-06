@@ -43,6 +43,7 @@ export default async function FeaturePage({ params }: PageProps) {
       path={`/features/${feature.slug}`}
     >
       <ContentCta
+        source={`feature-${feature.slug}`}
         title="Try it on your next essay"
         text="Create a free account and get feedback on your first draft in minutes."
       />

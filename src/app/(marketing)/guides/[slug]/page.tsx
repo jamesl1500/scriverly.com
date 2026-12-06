@@ -76,6 +76,7 @@ export default async function GuidePage({ params }: PageProps) {
     >
       {feature && (
         <ContentCta
+        source={`guide-${guide.slug}`}
           title={`Put it into practice with ${SITE_NAME}`}
           text={feature.description}
         />

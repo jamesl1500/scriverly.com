@@ -5,7 +5,7 @@ function getStripe(): Stripe {
     throw new Error('STRIPE_SECRET_KEY environment variable is not set.');
   }
   return new Stripe(process.env.STRIPE_SECRET_KEY, {
-    apiVersion: '2026-09-30.endive',
+    apiVersion: '2026-11-18.endive',
     typescript: true,
   });
 }

@@ -34,6 +34,7 @@ export default function FeaturesPage() {
         />
 
         <ContentCta
+          source="features-index"
           title="See it on your own writing"
           text="Create a free account — no credit card required."
         />
