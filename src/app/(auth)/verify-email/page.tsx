@@ -33,7 +33,7 @@ function VerifyEmailContent() {
   return (
     <div className={styles.card}>
       <div className={styles.logoWrap}>
-        <Logo size="lg" />
+        <Logo size="lg" href="/" />
       </div>
 
       <div className={styles.iconCircle} aria-hidden="true">

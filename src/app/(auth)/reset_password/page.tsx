@@ -41,7 +41,7 @@ export default function ResetPasswordPage() {
   return (
     <div className={styles.card}>
       <div className={styles.logoWrap}>
-        <Logo size="lg" />
+        <Logo size="lg" href="/" />
       </div>
 
       <h1 className={styles.heading}>Set a new password</h1>
