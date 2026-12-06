@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
@@ -13,10 +12,8 @@ import { loginUser, getAuthError } from '@/services/authService';
 import styles from '@/styles/layouts/auth-layout.module.scss';
 
 export default function LoginPage() {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [shouldRedirect, setShouldRedirect] = useState(false);
 
   const {
     register,
@@ -26,17 +23,14 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
-  useEffect(() => {
-    if (shouldRedirect) {
-      router.push('/dashboard');
-    }
-  }, [shouldRedirect, router]);
-
   async function onSubmit(values: LoginFormValues) {
     setServerError(null);
     try {
       await loginUser(values);
-      setShouldRedirect(true);
+      // Full navigation, not router.push: the client router may have cached
+      // a prefetched /dashboard that redirected to /login while logged out,
+      // which bounced users back to the login page until they signed in twice.
+      window.location.assign('/dashboard');
     } catch (err) {
       setServerError(getAuthError(err));
     }
@@ -45,7 +39,7 @@ export default function LoginPage() {
   return (
     <div className={styles.card}>
       <div className={styles.logoWrap}>
-        <Logo size="lg" />
+        <Logo size="lg" href="/" />
       </div>
 
       <h1 className={styles.heading}>Welcome back</h1>

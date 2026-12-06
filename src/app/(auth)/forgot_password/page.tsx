@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
     return (
       <div className={styles.card}>
         <div className={styles.logoWrap}>
-          <Logo size="lg" />
+          <Logo size="lg" href="/" />
         </div>
 
         <div className={styles.iconCircle}>
@@ -80,7 +80,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className={styles.card}>
       <div className={styles.logoWrap}>
-        <Logo size="lg" />
+        <Logo size="lg" href="/" />
       </div>
 
       <h1 className={styles.heading}>Forgot your password?</h1>

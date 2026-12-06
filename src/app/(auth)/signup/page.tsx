@@ -44,7 +44,7 @@ export default function SignupPage() {
         // Already signed in (email confirmation is off): go straight to payment.
         startCheckout();
       } else {
-        router.push('/dashboard');
+        window.location.assign('/dashboard');
       }
     } catch (err) {
       setServerError(getAuthError(err));
@@ -54,7 +54,7 @@ export default function SignupPage() {
   return (
     <div className={styles.card}>
       <div className={styles.logoWrap}>
-        <Logo size="lg" />
+        <Logo size="lg" href="/" />
       </div>
 
       <h1 className={styles.heading}>Create your account</h1>
