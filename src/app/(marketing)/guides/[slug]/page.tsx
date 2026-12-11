@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ContentArticle, { ContentCards, ContentCta } from '@/components/marketing/ContentArticle';
 import { getFeature } from '@/content/features';
-import { guides, getGuide } from '@/content/guides';
+import { GUIDE_CATEGORIES, guides, getGuide, type GuidePage } from '@/content/guides';
 import { SITE_NAME, SITE_URL } from '@/config/site';
 import { jsonLd, pageMetadata } from '@/libs/seo';
 
@@ -39,6 +39,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+/** Every word of body copy, for reading time and Article.wordCount. */
+function countWords(guide: GuidePage): number {
+  const text = [
+    guide.intro,
+    ...guide.sections.flatMap(s => [s.heading, ...(s.paragraphs ?? []), ...(s.list ?? []), ...(s.after ?? [])]),
+    ...(guide.faqs ?? []).flatMap(f => [f.q, f.a]),
+  ].join(' ');
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+const RELATED_GUIDE_COUNT = 4;
+
+/** Guides in the same category first, then the rest, capped. */
+function relatedGuides(guide: GuidePage): GuidePage[] {
+  const others = guides.filter(g => g.slug !== guide.slug);
+  return [
+    ...others.filter(g => g.category === guide.category),
+    ...others.filter(g => g.category !== guide.category),
+  ].slice(0, RELATED_GUIDE_COUNT);
+}
+
 function formatDate(iso: string) {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
     month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
@@ -52,7 +73,10 @@ export default async function GuidePage({ params }: PageProps) {
 
   const path = `/guides/${guide.slug}`;
   const feature = getFeature(guide.relatedFeature);
-  const otherGuides = guides.filter(g => g.slug !== guide.slug);
+  const otherGuides = relatedGuides(guide);
+  const category = GUIDE_CATEGORIES.find(c => c.id === guide.category);
+  const wordCount = countWords(guide);
+  const readingMinutes = Math.max(1, Math.round(wordCount / 230));
 
   const articleJsonLd = {
     '@context': 'https://schema.org',
@@ -61,6 +85,9 @@ export default async function GuidePage({ params }: PageProps) {
     description: guide.description,
     datePublished: guide.published,
     dateModified: guide.updated,
+    articleSection: category?.label,
+    wordCount,
+    inLanguage: 'en',
     mainEntityOfPage: `${SITE_URL}${path}`,
     image: `${SITE_URL}/opengraph-image`,
     author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
@@ -72,11 +99,16 @@ export default async function GuidePage({ params }: PageProps) {
       content={guide}
       parent={{ label: 'Guides', href: '/guides' }}
       path={path}
-      meta={<>Last updated <time dateTime={guide.updated}>{formatDate(guide.updated)}</time></>}
+      meta={
+        <>
+          {category?.label} · {readingMinutes} min read · Last updated{' '}
+          <time dateTime={guide.updated}>{formatDate(guide.updated)}</time>
+        </>
+      }
     >
       {feature && (
         <ContentCta
-        source={`guide-${guide.slug}`}
+          source={`guide-${guide.slug}`}
           title={`Put it into practice with ${SITE_NAME}`}
           text={feature.description}
         />

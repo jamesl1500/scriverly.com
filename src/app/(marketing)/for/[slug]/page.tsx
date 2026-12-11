@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
-import { ContentCards } from '@/components/marketing/ContentArticle';
+import { ContentCards, FaqList, breadcrumbJsonLd } from '@/components/marketing/ContentArticle';
+import { faqJsonLd } from '@/content/types';
 import { audiences, getAudience } from '@/content/audiences';
 import { getFeature } from '@/content/features';
 import { getGuide } from '@/content/guides';
 import { FREE_ANALYSIS_LIMIT } from '@/config/consts';
-import { SITE_URL } from '@/config/site';
 import { signupHref } from '@/libs/funnel';
 import { jsonLd, pageMetadata } from '@/libs/seo';
 import page from '@/styles/pages/marketing.module.scss';
@@ -44,24 +44,11 @@ export default async function AudiencePage({ params }: PageProps) {
   const features = audience.features.map(getFeature).filter(f => f !== undefined);
   const guides = audience.guides.map(getGuide).filter(g => g !== undefined);
 
-  const breadcrumbJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'Who it’s for', item: `${SITE_URL}/for` },
-      { '@type': 'ListItem', position: 3, name: audience.label, item: `${SITE_URL}${path}` },
-    ],
-  };
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: audience.faqs.map(({ q, a }) => ({
-      '@type': 'Question',
-      name: q,
-      acceptedAnswer: { '@type': 'Answer', text: a },
-    })),
-  };
+  const crumbs = breadcrumbJsonLd([
+    { label: 'Who it’s for', href: '/for' },
+    { label: audience.label, href: path },
+  ]);
+  const faqs = faqJsonLd(audience.faqs);
 
   return (
     <>
@@ -100,18 +87,26 @@ export default async function AudiencePage({ params }: PageProps) {
         </div>
       </section>
 
+      <section className={page.howItWorks}>
+        <div className={page.container}>
+          <p className={page.sectionLabel}>Your workflow</p>
+          <h2 className={page.sectionTitle}>How it fits into an assignment</h2>
+          <ol className={page.workflow}>
+            {audience.workflow.map(step => (
+              <li key={step.title}>
+                <h3 className={page.workflowTitle}>{step.title}</h3>
+                <p className={page.workflowDesc}>{step.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       <section className={page.faq}>
         <div className={page.container}>
           <p className={page.sectionLabel}>FAQ</p>
           <h2 className={page.sectionTitle}>Common questions</h2>
-          <dl className={page.faqList}>
-            {audience.faqs.map(({ q, a }) => (
-              <div key={q} className={page.faqItem}>
-                <dt className={page.faqQuestion}>{q}</dt>
-                <dd className={page.faqAnswer}>{a}</dd>
-              </div>
-            ))}
-          </dl>
+          <FaqList faqs={audience.faqs} />
 
           <ContentCards
             heading="Explore the features"
@@ -148,8 +143,8 @@ export default async function AudiencePage({ params }: PageProps) {
         </div>
       </section>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(crumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqs) }} />
     </>
   );
 }

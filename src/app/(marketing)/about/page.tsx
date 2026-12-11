@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/libs/seo';
+import Link from 'next/link';
+import { ContentCta, breadcrumbJsonLd } from '@/components/marketing/ContentArticle';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/config/site';
+import { jsonLd, pageMetadata } from '@/libs/seo';
 import page from '@/styles/pages/marketing.module.scss';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'About',
+  title: 'About Scriverly',
   description:
-    'Learn about Scriverly — the AI-powered academic writing assistant built for students, researchers, and academics.',
+    'Why we built Scriverly, the AI writing assistant for academic essays — and the principles behind it: writing first, academically aware, and your work stays yours.',
   path: '/about',
 });
 
@@ -25,7 +28,21 @@ const values = [
     title: 'Your work is yours',
     desc: "We don't train models on your essays. Your writing stays private, and you retain full ownership of everything you create.",
   },
+  {
+    icon: '🧭',
+    title: 'Help, not a ghostwriter',
+    desc: 'Scriverly explains and suggests; it never writes your essay. Learning to write well is the point.',
+  },
 ];
+
+const aboutJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE_NAME}`,
+  url: `${SITE_URL}/about`,
+  description: SITE_DESCRIPTION,
+  mainEntity: { '@id': `${SITE_URL}/#organization` },
+};
 
 export default function AboutPage() {
   return (
@@ -41,61 +58,106 @@ export default function AboutPage() {
           </p>
         </header>
 
-        {/* Values */}
         <div className={page.valuesGrid}>
           {values.map(v => (
             <div key={v.title} className={page.valueCard}>
               <div className={page.valueIcon} aria-hidden="true">{v.icon}</div>
-              <h3 className={page.valueTitle}>{v.title}</h3>
+              <h2 className={page.valueTitle}>{v.title}</h2>
               <p className={page.valueDesc}>{v.desc}</p>
             </div>
           ))}
         </div>
 
-        {/* Story */}
         <div className={page.proseBody}>
-          <h2>Our story</h2>
+          <h2>Why Scriverly exists</h2>
           <p>
-            Scriverly was founded by a team of researchers and engineers who spent years watching
-            students struggle not with ideas, but with expressing them clearly on paper. Traditional
-            grammar checkers flag comma splices; they don&apos;t tell you your argument structure is
-            unclear or that your vocabulary is mismatched to your audience.
+            Students rarely struggle with having ideas. They struggle with getting those ideas onto
+            the page in a form a marker will reward — a clear thesis, paragraphs that each prove
+            something, evidence that is explained rather than dropped in. Traditional grammar
+            checkers flag comma splices; they don&apos;t tell you that your argument structure is
+            unclear or that your vocabulary is wrong for your audience.
           </p>
           <p>
-            We built Scriverly to be the writing assistant that understands context — one that knows
-            the difference between an argumentative essay at the undergraduate level and a literature
-            review at the graduate level, and gives feedback accordingly.
+            At the other extreme, AI tools that write the essay for you skip the part that matters:
+            learning to think and write clearly. Scriverly sits in between. It gives the kind of
+            essay-level feedback a good tutor would, as often as you need it, and leaves every word
+            of the essay to you.
           </p>
 
           <h2>What Scriverly does</h2>
           <p>
-            When you write in Scriverly, a large language model trained on academic writing patterns
-            analyzes your essay across five dimensions: clarity, structure, style alignment, grammar,
-            and vocabulary. It surfaces specific, actionable suggestions — not just a score — so
-            you know exactly what to improve.
+            When you create an essay you tell Scriverly what you are writing: its type, your
+            academic level, the subject, and the citation style. Every AI feature uses that context.
           </p>
+          <ul>
+            <li>
+              <Link href="/features/essay-outline-generator">The outline generator</Link> turns your
+              title and topic into an introduction, body, and conclusion with talking points.
+            </li>
+            <li>
+              <Link href="/features/essay-feedback">Essay feedback</Link> scores your draft out of 100
+              across clarity, structure, style alignment, grammar, and vocabulary, with prioritized
+              recommendations.
+            </li>
+            <li>
+              <Link href="/features/grammar-and-style-checker">The grammar and style checker</Link>{' '}
+              lists genuine errors with reasons and offers one-click fixes.
+            </li>
+            <li>
+              <Link href="/features/essay-editor">The editor</Link> and{' '}
+              <Link href="/features/essay-dashboard">dashboard</Link> keep word goals, due dates,
+              and progress in one place.
+            </li>
+          </ul>
+
+          <h2>How it works under the hood</h2>
           <p>
-            The outline generator lets you scaffold your essay before writing, and the AI sidebar
-            auto-updates as you type so feedback is always relevant to your latest draft.
+            Scriverly&apos;s feedback and outlines are generated by Anthropic&apos;s Claude models,
+            guided by the essay settings you choose. Your essays are stored securely in your
+            account and sent to the AI provider only to produce your feedback — never to train
+            models. Our <Link href="/privacy">Privacy Policy</Link> explains exactly what we collect
+            and why.
           </p>
 
           <h2>Who we&apos;re for</h2>
           <p>
-            Scriverly is designed for undergraduate and graduate students, researchers writing
-            conference papers, and faculty who want to improve their own academic prose. If you write
-            structured, argument-driven documents and want smarter feedback than a spellchecker can
-            provide, Scriverly is for you.
+            Scriverly is designed for <Link href="/for/high-school-students">high school students</Link>,{' '}
+            <Link href="/for/students">college students</Link>,{' '}
+            <Link href="/for/graduate-students">graduate students and researchers</Link>, and{' '}
+            <Link href="/for/esl-writers">English language learners</Link> — anyone writing
+            structured, argument-driven essays who wants smarter feedback than a spellchecker can
+            provide.
+          </p>
+
+          <h2>Who makes Scriverly</h2>
+          <p>
+            Scriverly is designed and built by{' '}
+            <a href="https://www.foundryframe.com" rel="noopener">Foundry Frame</a>. We ship
+            improvements regularly — see the <Link href="/changelog">changelog</Link> for what has
+            changed recently.
           </p>
 
           <h2>Get in touch</h2>
           <p>
             We read every message. If you have a question, feature request, or just want to say
-            hello, head to our <a href="/contact">contact page</a> or email us at{' '}
-            <a href="mailto:hello@scriverly.com">hello@scriverly.com</a>.
+            hello, head to our <Link href="/contact">contact page</Link> or email us at{' '}
+            <a href="mailto:hello@scriverly.com">hello@scriverly.com</a>. Ideas for the product are
+            always welcome on the <Link href="/feedback">feedback page</Link>.
           </p>
         </div>
 
+        <ContentCta
+          source="about"
+          title="Try Scriverly on your next essay"
+          text="Free to start, no credit card required."
+        />
       </div>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(aboutJsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ label: 'About', href: '/about' }])) }}
+      />
     </section>
   );
 }

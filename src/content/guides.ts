@@ -1,6 +1,17 @@
 import type { ContentPage } from './types';
+import { moreGuides } from './guides-more';
+
+export const GUIDE_CATEGORIES = [
+  { id: 'essay-types',     label: 'Essay types',         desc: 'How each kind of essay works and what markers look for.' },
+  { id: 'essay-structure', label: 'Essay structure',     desc: 'Theses, introductions, paragraphs, and conclusions.' },
+  { id: 'writing-process', label: 'Planning and revising', desc: 'Outlining before you write and revising after.' },
+  { id: 'citations',       label: 'Citations and style', desc: 'Referencing conventions and academic style.' },
+] as const;
+
+export type GuideCategory = (typeof GUIDE_CATEGORIES)[number]['id'];
 
 export interface GuidePage extends ContentPage {
+  category:       GuideCategory;
   /** ISO dates — update `updated` whenever the copy changes. */
   published:      string;
   updated:        string;
@@ -19,6 +30,7 @@ export const guides: GuidePage[] = [
       'An argumentative essay takes a position on a question people can reasonably disagree about and defends it with evidence. The goal is not to sound certain — it is to give a careful reader good reasons to agree with you.',
     published: '2026-10-04',
     updated:   '2026-10-04',
+    category: 'essay-types',
     relatedFeature: 'essay-feedback',
     sections: [
       {
@@ -80,6 +92,24 @@ export const guides: GuidePage[] = [
         ],
       },
     ],
+    faqs: [
+      {
+        q: 'How long is an argumentative essay?',
+        a: 'Whatever the assignment says — but a typical school or first-year essay is 800 to 1,500 words: an introduction, three body paragraphs, a counterargument, and a conclusion. Longer essays add more reasons or deeper evidence, not more filler.',
+      },
+      {
+        q: 'What is the difference between an argumentative and a persuasive essay?',
+        a: 'An argumentative essay wins the reader over with evidence and reasoning and treats the other side fairly. A persuasive essay can also lean on emotion, values, and rhetoric to move the reader to act. Academic assignments usually want argument.',
+      },
+      {
+        q: 'Can I use “I” in an argumentative essay?',
+        a: 'Many instructors now accept it, especially in the humanities, but check the assignment. Either way, “I think” adds nothing — state the claim and support it.',
+      },
+      {
+        q: 'Where does the counterargument go?',
+        a: 'Usually just before the conclusion, so your final word is your rebuttal. In longer essays you can also answer objections inside the body paragraph they relate to.',
+      },
+    ],
   },
   {
     slug:  'how-to-write-an-essay-outline',
@@ -91,6 +121,7 @@ export const guides: GuidePage[] = [
       'An outline is the essay in miniature: your thesis, the points that support it, and the order they come in. Twenty minutes spent outlining usually saves hours of rewriting.',
     published: '2026-10-04',
     updated:   '2026-10-04',
+    category: 'writing-process',
     relatedFeature: 'essay-outline-generator',
     sections: [
       {
@@ -148,6 +179,20 @@ export const guides: GuidePage[] = [
         ],
       },
     ],
+    faqs: [
+      {
+        q: 'How long should an essay outline be?',
+        a: 'For a 1,000 to 2,000 word essay, roughly half a page: one line per section heading and one or two sentences of notes under each. Longer research papers need proportionally more.',
+      },
+      {
+        q: 'Should I write my outline in full sentences?',
+        a: 'Write the thesis as a full sentence, because its exact wording matters. Everything else can be short notes, as long as you would understand them a week later.',
+      },
+      {
+        q: 'Do I need an outline for a timed essay?',
+        a: 'Yes, but a short one. Spending three or four minutes jotting your thesis and three points makes the rest of an exam essay faster and far more coherent.',
+      },
+    ],
   },
   {
     slug:  'how-to-write-a-thesis-statement',
@@ -159,6 +204,7 @@ export const guides: GuidePage[] = [
       'A thesis statement is the one or two sentences that tell your reader what you are going to argue. Everything else in the essay is there to support it, which makes it the most important sentence you will write.',
     published: '2026-10-04',
     updated:   '2026-10-04',
+    category: 'essay-structure',
     relatedFeature: 'essay-feedback',
     sections: [
       {
@@ -220,9 +266,32 @@ export const guides: GuidePage[] = [
         ],
       },
     ],
+    faqs: [
+      {
+        q: 'How long should a thesis statement be?',
+        a: 'One or two sentences. Longer research papers sometimes need two to set out a claim and its main reasons, but if it runs to three, it is probably trying to do the work of the introduction.',
+      },
+      {
+        q: 'Where does the thesis statement go?',
+        a: 'Almost always at the end of the introduction, after you have given the reader enough context to understand it.',
+      },
+      {
+        q: 'Can a thesis be a question?',
+        a: 'No. A question can open the essay, but the thesis is your answer to it.',
+      },
+      {
+        q: 'Does every essay need a thesis?',
+        a: 'Every academic essay needs a controlling idea. In argumentative and analytical essays it is an explicit claim; in narrative and descriptive essays it may be the insight or theme the piece leads toward.',
+      },
+    ],
   },
+  ...moreGuides,
 ];
 
 export function getGuide(slug: string): GuidePage | undefined {
   return guides.find(g => g.slug === slug);
+}
+
+export function guidesInCategory(category: GuideCategory): GuidePage[] {
+  return guides.filter(g => g.category === category);
 }

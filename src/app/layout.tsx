@@ -8,6 +8,7 @@ import {
   SITE_URL,
 } from "@/config/site";
 import { jsonLd } from "@/libs/seo";
+import { GoogleTags, GoogleTagsNoScript } from "@/components/analytics/GoogleTags";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -99,7 +100,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <GoogleTags />
       <body className="min-h-full flex flex-col">
+        <GoogleTagsNoScript />
         {children}
         <script
           type="application/ld+json"
