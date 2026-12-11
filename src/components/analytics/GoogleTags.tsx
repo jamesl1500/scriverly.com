@@ -1,25 +1,29 @@
 /**
  * GoogleTags.tsx
  * -----------------
- * Google Tag Manager for every route. Render <GoogleTags /> inside <html>
- * (before <body>) and <GoogleTagsNoScript /> as the first child of <body>.
+ * Google Tag Manager and Google Analytics 4 for every route. Render
+ * <GoogleTags /> inside <html> (before <body>) and <GoogleTagsNoScript /> as
+ * the first child of <body>.
  *
- * Both render nothing unless tags are enabled (see GTM_ID in config/site), so
- * local development does not pollute analytics.
+ * Each renders nothing unless its tag is enabled (see GTM_ID and GA_ID in
+ * config/site), so local development does not pollute analytics.
  *
  * @module src/components/analytics/GoogleTags
  */
 
 import Script from 'next/script';
 import { GoogleTagManager } from '@next/third-parties/google';
-import { GTM_ID, GTM_ENABLED } from '@/config/site';
+import { GA_ENABLED, GA_ID, GTM_ENABLED, GTM_ID } from '@/config/site';
 
 /**
- * Loads the GTM container after hydration and defines a `gtag()` shim on the
- * shared dataLayer, so tags (and later Consent Mode calls) can use either API.
+ * Defines a `gtag()` shim on the shared dataLayer, configures GA4 when
+ * enabled, and loads the GTM container. GTM and gtag.js share one dataLayer,
+ * so tags (and later Consent Mode calls) can use either API.
  */
 export function GoogleTags() {
-  if (!GTM_ENABLED) return null;
+  if (!GTM_ENABLED && !GA_ENABLED) return null;
+
+  const gaConfig = GA_ENABLED ? `\ngtag('config', ${JSON.stringify(GA_ID)});` : '';
 
   return (
     <>
@@ -27,9 +31,16 @@ export function GoogleTags() {
         {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
-gtag('js', new Date());`}
+gtag('js', new Date());${gaConfig}`}
       </Script>
-      <GoogleTagManager gtmId={GTM_ID} />
+      {GA_ENABLED && (
+        <Script
+          id="gtag-js"
+          src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`}
+          strategy="afterInteractive"
+        />
+      )}
+      {GTM_ENABLED && <GoogleTagManager gtmId={GTM_ID} />}
     </>
   );
 }

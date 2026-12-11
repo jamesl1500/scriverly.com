@@ -27,9 +27,19 @@ export const SITE_URL = (
  */
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-MSW7DH2P";
 
+/**
+ * Google Analytics 4 measurement ID, configured directly through gtag.js.
+ * Override with NEXT_PUBLIC_GA_ID, or set it to an empty string to turn it off.
+ * Don't also add a GA4 tag for this ID inside the GTM container, or every page
+ * view is counted twice.
+ */
+export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "G-RV4HPJ4QLR";
+
 /** Tags load only in production builds, so `next dev` never sends hits. */
-export const GTM_ENABLED =
-  process.env.NODE_ENV === "production" && GTM_ID.length > 0;
+const TAGS_ALLOWED = process.env.NODE_ENV === "production";
+
+export const GTM_ENABLED = TAGS_ALLOWED && GTM_ID.length > 0;
+export const GA_ENABLED = TAGS_ALLOWED && GA_ID.length > 0;
 
 export const SITE_ACCENT_COLOR = "#C8854A";
 export const SITE_BACKGROUND_COLOR = "#F9F7F4";
