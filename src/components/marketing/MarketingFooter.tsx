@@ -24,6 +24,8 @@ export default function MarketingFooter() {
               <Link href="/features/essay-feedback" className={styles.footerLink}>Essay feedback</Link>
               <Link href="/features/essay-outline-generator" className={styles.footerLink}>Outline generator</Link>
               <Link href="/features/grammar-and-style-checker" className={styles.footerLink}>Grammar and style</Link>
+              <Link href="/features/essay-editor" className={styles.footerLink}>Essay editor</Link>
+              <Link href="/features/essay-dashboard" className={styles.footerLink}>Essay dashboard</Link>
               <Link href="/guides" className={styles.footerLink}>Writing guides</Link>
               <Link href="/pricing" className={styles.footerLink}>Pricing</Link>
               <Link href={signupHref({ source: 'footer' })} className={styles.footerLink}>Get started</Link>

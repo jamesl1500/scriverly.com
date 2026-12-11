@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { Check, Minus } from 'lucide-react';
+import { FaqList, breadcrumbJsonLd } from '@/components/marketing/ContentArticle';
+import { faqJsonLd as buildFaqJsonLd } from '@/content/types';
 import { FREE_ANALYSIS_LIMIT, FREE_OUTLINE_LIMIT, PREMIUM_PRICE_USD } from '@/config/consts';
 import { SITE_NAME, SITE_URL } from '@/config/site';
 import { signupHref } from '@/libs/funnel';
@@ -65,7 +67,44 @@ const faqs = [
     q: 'Can I cancel Premium?',
     a: 'Yes, at any time from your account settings. You keep Premium until the end of the period you have paid for.',
   },
+  {
+    q: 'What happens to my essays if I cancel?',
+    a: `Nothing. Your essays, scores, and outlines stay in your account. You simply move back to ${FREE_ANALYSIS_LIMIT} analyses and ${FREE_OUTLINE_LIMIT} outlines a month.`,
+  },
+  {
+    q: 'Do free accounts get every feature?',
+    a: 'Yes. Free and Premium have exactly the same features. Premium removes the monthly limits on AI analyses and outlines.',
+  },
+  {
+    q: 'How do I pay?',
+    a: 'Payments are handled securely by Stripe, and the available payment methods are shown at checkout. Scriverly never sees or stores your full card details.',
+  },
+  {
+    q: 'Is there a limit on how many essays I can write?',
+    a: 'No. Both plans let you create and store as many essays as you like.',
+  },
 ];
+
+type Cell = boolean | string;
+
+const comparison: Array<{ label: string; free: Cell; premium: Cell }> = [
+  { label: 'AI essay analyses',                     free: `${FREE_ANALYSIS_LIMIT} / month`, premium: 'Unlimited' },
+  { label: 'Outline generations',                   free: `${FREE_OUTLINE_LIMIT} / month`,  premium: 'Unlimited' },
+  { label: 'Essays stored',                         free: 'Unlimited',                       premium: 'Unlimited' },
+  { label: 'Five-part score and recommendations',   free: true,                              premium: true },
+  { label: 'Grammar and style fixes with reasons',  free: true,                              premium: true },
+  { label: 'APA, MLA and Chicago awareness',        free: true,                              premium: true },
+  { label: 'Editor with autosave and word goals',   free: true,                              premium: true },
+  { label: 'Dashboard with due dates',              free: true,                              premium: true },
+  { label: 'Credit card required',                  free: false,                             premium: true },
+];
+
+function CellValue({ value }: { value: Cell }) {
+  if (typeof value === 'string') return <>{value}</>;
+  return value
+    ? <><Check size={16} className={page.compareYes} aria-hidden="true" /><span className="sr-only">Yes</span></>
+    : <><Minus size={16} className={page.compareNo} aria-hidden="true" /><span className="sr-only">No</span></>;
+}
 
 const pricingJsonLd = {
   '@context': 'https://schema.org',
@@ -78,15 +117,8 @@ const pricingJsonLd = {
   ],
 };
 
-const faqJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map(({ q, a }) => ({
-    '@type': 'Question',
-    name: q,
-    acceptedAnswer: { '@type': 'Answer', text: a },
-  })),
-};
+const faqJsonLd = buildFaqJsonLd(faqs);
+const crumbs = breadcrumbJsonLd([{ label: 'Pricing', href: '/pricing' }]);
 
 export default function PricingPage() {
   return (
@@ -125,6 +157,31 @@ export default function PricingPage() {
               </div>
             ))}
           </div>
+
+          <div className={page.planCompare}>
+            <h2 className={`${page.sectionTitle} ${page.centered}`}>Compare plans</h2>
+            <div className={page.compareWrap}>
+              <table className={page.compareTable}>
+                <caption className="sr-only">Free and Premium plans compared</caption>
+                <thead>
+                  <tr>
+                    <th scope="col"><span className="sr-only">Feature</span></th>
+                    <th scope="col">Free</th>
+                    <th scope="col" className={page.compareHighlight}>Premium</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparison.map(row => (
+                    <tr key={row.label}>
+                      <th scope="row">{row.label}</th>
+                      <td><CellValue value={row.free} /></td>
+                      <td className={page.compareHighlight}><CellValue value={row.premium} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -132,14 +189,7 @@ export default function PricingPage() {
         <div className={page.container}>
           <p className={page.sectionLabel}>FAQ</p>
           <h2 className={page.sectionTitle}>Pricing questions</h2>
-          <dl className={page.faqList}>
-            {faqs.map(({ q, a }) => (
-              <div key={q} className={page.faqItem}>
-                <dt className={page.faqQuestion}>{q}</dt>
-                <dd className={page.faqAnswer}>{a}</dd>
-              </div>
-            ))}
-          </dl>
+          <FaqList faqs={faqs} />
         </div>
       </section>
 
@@ -159,6 +209,7 @@ export default function PricingPage() {
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(pricingJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(crumbs) }} />
     </>
   );
 }

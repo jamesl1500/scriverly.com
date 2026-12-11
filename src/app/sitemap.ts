@@ -19,6 +19,7 @@ const staticRoutes: Array<{
   { path: '/about', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/changelog', changeFrequency: 'weekly', priority: 0.5 },
   { path: '/contact', changeFrequency: 'yearly', priority: 0.5 },
+  { path: '/help-center', changeFrequency: 'monthly', priority: 0.5 },
   { path: '/feedback', changeFrequency: 'yearly', priority: 0.4 },
   { path: '/status', changeFrequency: 'daily', priority: 0.3 },
   { path: '/login', changeFrequency: 'yearly', priority: 0.5 },
