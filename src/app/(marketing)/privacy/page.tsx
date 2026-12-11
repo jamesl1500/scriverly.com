@@ -20,7 +20,7 @@ export default function PrivacyPage() {
             We take your privacy seriously. Here&apos;s exactly what data we collect, why, and how
             we protect it.
           </p>
-          <p className={page.proseMeta}>Last updated: May 1, 2026</p>
+          <p className={page.proseMeta}>Last updated: December 10, 2026</p>
         </header>
 
         <div className={page.proseBody}>
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
           <ul>
             <li><strong>Usage data:</strong> Pages visited, features used, and actions taken within the Service (e.g., essays created, analyses run).</li>
             <li><strong>Device and log data:</strong> IP address, browser type, operating system, and timestamps of requests.</li>
-            <li><strong>Cookies and local storage:</strong> Session tokens and authentication cookies required for the Service to function.</li>
+            <li><strong>Cookies and local storage:</strong> Session tokens and authentication cookies required for the Service to function, and analytics cookies described in our <a href="/cookies">Cookie Policy</a>.</li>
           </ul>
 
           <h2>3. How We Use Your Information</h2>
@@ -70,6 +70,10 @@ export default function PrivacyPage() {
             <li>
               <strong>Anthropic:</strong> Essay text is sent to Anthropic&apos;s Claude API solely to generate writing analysis. Anthropic&apos;s use of data is governed by their{' '}
               <a href="https://www.anthropic.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+            </li>
+            <li>
+              <strong>Google:</strong> We use Google Tag Manager and Google Analytics to understand how visitors use our website. These tools receive usage and device data such as pages viewed, approximate location, and browser type. They do not receive your essay content. See{' '}
+              <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses this information</a>.
             </li>
             <li>
               <strong>Supabase:</strong> We use Supabase to store user data and files. Data is stored in encrypted, access-controlled databases.
