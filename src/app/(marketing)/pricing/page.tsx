@@ -111,9 +111,12 @@ const pricingJsonLd = {
   '@type': 'Product',
   name: `${SITE_NAME} Premium`,
   url: `${SITE_URL}/pricing`,
+  image: [`${SITE_URL}/opengraph-image`, `${SITE_URL}/icons/icon-512.png`],
+  description: 'AI writing assistant that scores essays, builds outlines and fixes grammar and style.',
+  brand: { '@type': 'Brand', name: SITE_NAME },
   offers: [
-    { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
-    { '@type': 'Offer', name: 'Premium', price: String(PREMIUM_PRICE_USD), priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD', url: `${SITE_URL}/pricing` },
+    { '@type': 'Offer', name: 'Premium', price: String(PREMIUM_PRICE_USD), priceCurrency: 'USD', url: `${SITE_URL}/pricing` },
   ],
 };
 
