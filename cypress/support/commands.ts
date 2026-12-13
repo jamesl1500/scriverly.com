@@ -55,7 +55,8 @@ Cypress.Commands.add('login', (emailArg?: string, passwordArg?: string) => {
         cy.request({
           method: 'POST',
           url: '/api/auth/login',
-          body: { email, password },
+          // Accepted only by Cloudflare's always-pass test secret (see .env.example).
+          body: { email, password, turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX' },
           failOnStatusCode: true,
         });
       },
