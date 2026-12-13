@@ -53,6 +53,12 @@ The app expects values such as:
 - `STRIPE_SECRET_KEY`
 - `STRIPE_PREMIUM_PRICE_ID`
 - `STRIPE_WEBHOOK_SECRET`
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+- `TURNSTILE_SECRET_KEY`
+
+The contact and feedback forms are emailed through Resend to `hello@scriverly.com` from `noreply@scriverly.com` (override with `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL`).
+
+The two Turnstile keys protect the sign-up, sign-in, password reset, resend-verification, contact and feedback forms; leave both empty to turn the check off. To run Cypress, use Cloudflare's always-pass test keys: site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`.
 
 Keep secrets out of source control and use local environment files or your deployment platform's secret storage.
 

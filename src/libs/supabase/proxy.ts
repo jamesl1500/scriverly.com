@@ -48,7 +48,7 @@ export async function updateSession(request: NextRequest) {
     '/onboarding',
     '/api',
   ];
-  const publicApiPaths = ['/api/auth', '/api/billing/webhook'];
+  const publicApiPaths = ['/api/auth', '/api/billing/webhook', '/api/contact', '/api/feedback'];
 
   const { pathname } = request.nextUrl;
   const matches = (prefix: string) =>

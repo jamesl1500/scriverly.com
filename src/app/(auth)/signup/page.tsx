@@ -11,6 +11,7 @@ import { signupSchema, type SignupFormValues } from '@/libs/validations/auth';
 import { Button, Input, FormField, Logo } from '@/components/ui';
 import { startCheckout } from '@/libs/billingClient';
 import { signupUser, getAuthError } from '@/services/authService';
+import { useTurnstile, TURNSTILE_PENDING_MESSAGE } from '@/components/Turnstile';
 import styles from '@/styles/layouts/auth-layout.module.scss';
 
 export default function SignupPage() {
@@ -18,6 +19,7 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const turnstile = useTurnstile();
 
   const {
     register,
@@ -29,6 +31,10 @@ export default function SignupPage() {
 
   async function onSubmit(values: SignupFormValues) {
     setServerError(null);
+    if (turnstile.isPending) {
+      setServerError(TURNSTILE_PENDING_MESSAGE);
+      return;
+    }
     try {
       // Attribution comes from marketing links (see libs/funnel.ts). Read
       // from the URL at submit time; the API validates it.
@@ -37,6 +43,7 @@ export default function SignupPage() {
       const result = await signupUser(values, {
         source: query.get('source') ?? undefined,
         plan,
+        turnstileToken: turnstile.token,
       });
       if (result.data?.requiresEmailConfirmation) {
         router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
@@ -48,6 +55,7 @@ export default function SignupPage() {
       }
     } catch (err) {
       setServerError(getAuthError(err));
+      turnstile.reset();
     }
   }
 
@@ -178,6 +186,8 @@ export default function SignupPage() {
             {...register('confirmPassword')}
           />
         </FormField>
+
+        {turnstile.widget}
 
         <Button
           type="submit"
