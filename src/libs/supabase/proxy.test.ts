@@ -39,6 +39,8 @@ const publicPaths = [
   '/icon',
   '/apple-icon',
   '/api/auth/login',
+  '/api/contact',
+  '/api/feedback',
   '/api/billing/webhook',
   '/auth/callback',
   '/features/essay-feedback',

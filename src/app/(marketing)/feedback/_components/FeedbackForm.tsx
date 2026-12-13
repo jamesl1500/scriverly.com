@@ -2,15 +2,15 @@
 
 import { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import apiClient from '@/libs/apiClient';
+import { getAuthError } from '@/services/authService';
+import { useTurnstile, TURNSTILE_PENDING_MESSAGE } from '@/components/Turnstile';
+import { FEEDBACK_TYPES, MAX_MESSAGE_CHARS } from '@/libs/validations/contact';
 import page from '@/styles/pages/marketing.module.scss';
 
 const TYPES = [
   { value: '', label: 'Select a type…' },
-  { value: 'bug', label: 'Bug report' },
-  { value: 'feature', label: 'Feature request' },
-  { value: 'ux', label: 'UX or design suggestion' },
-  { value: 'content', label: 'Content or AI feedback quality' },
-  { value: 'other', label: 'Other' },
+  ...Object.entries(FEEDBACK_TYPES).map(([value, label]) => ({ value, label })),
 ];
 
 export default function FeedbackForm() {
@@ -20,6 +20,8 @@ export default function FeedbackForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const turnstile = useTurnstile();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -35,13 +37,18 @@ export default function FeedbackForm() {
       return;
     }
 
+    if (turnstile.isPending) {
+      setError(TURNSTILE_PENDING_MESSAGE);
+      return;
+    }
+
     setSubmitting(true);
     try {
-      // Wire to a real API route when ready.
-      await new Promise(res => setTimeout(res, 700));
+      await apiClient.post('/feedback', { type, email, message, turnstileToken: turnstile.token });
       setSubmitted(true);
-    } catch {
-      setError('Something went wrong. Please try again.');
+    } catch (err) {
+      setError(getAuthError(err));
+      turnstile.reset();
     } finally {
       setSubmitting(false);
     }
@@ -85,6 +92,7 @@ export default function FeedbackForm() {
           value={message}
           onChange={e => setMessage(e.target.value)}
           rows={6}
+          maxLength={MAX_MESSAGE_CHARS}
           required
         />
       </div>
@@ -103,6 +111,8 @@ export default function FeedbackForm() {
           autoComplete="email"
         />
       </div>
+
+      {turnstile.widget}
 
       {error && (
         <p className={page.contactError} role="alert">{error}</p>

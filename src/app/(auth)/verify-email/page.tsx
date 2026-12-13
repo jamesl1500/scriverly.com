@@ -7,6 +7,7 @@ import { Mail, ArrowLeft, RotateCcw } from 'lucide-react';
 
 import { Button, Logo } from '@/components/ui';
 import { resendVerification, getAuthError } from '@/services/authService';
+import { useTurnstile, TURNSTILE_PENDING_MESSAGE } from '@/components/Turnstile';
 import styles from '@/styles/layouts/auth-layout.module.scss';
 
 function VerifyEmailContent() {
@@ -16,15 +17,21 @@ function VerifyEmailContent() {
   const [isResending, setIsResending] = useState(false);
 
   const [resendError, setResendError] = useState<string | null>(null);
+  const turnstile = useTurnstile();
 
   async function handleResend() {
+    if (turnstile.isPending) {
+      setResendError(TURNSTILE_PENDING_MESSAGE);
+      return;
+    }
     setIsResending(true);
     setResendError(null);
     try {
-      await resendVerification(email);
+      await resendVerification(email, turnstile.token);
       setResent(true);
     } catch (err) {
       setResendError(getAuthError(err));
+      turnstile.reset();
     } finally {
       setIsResending(false);
     }
@@ -69,6 +76,7 @@ function VerifyEmailContent() {
             >
               Didn&apos;t receive it? Check your spam folder, or&hellip;
             </p>
+            {turnstile.widget}
             <Button
               variant="ghost"
               size="md"

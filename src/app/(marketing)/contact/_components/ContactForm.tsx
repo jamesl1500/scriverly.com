@@ -2,16 +2,15 @@
 
 import { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import apiClient from '@/libs/apiClient';
+import { getAuthError } from '@/services/authService';
+import { useTurnstile, TURNSTILE_PENDING_MESSAGE } from '@/components/Turnstile';
+import { CONTACT_SUBJECTS, MAX_MESSAGE_CHARS } from '@/libs/validations/contact';
 import page from '@/styles/pages/marketing.module.scss';
 
 const SUBJECTS = [
   { value: '', label: 'Select a subject…' },
-  { value: 'general', label: 'General inquiry' },
-  { value: 'account', label: 'Account or billing' },
-  { value: 'bug', label: 'Bug report' },
-  { value: 'feature', label: 'Feature request' },
-  { value: 'privacy', label: 'Privacy or data' },
-  { value: 'other', label: 'Other' },
+  ...Object.entries(CONTACT_SUBJECTS).map(([value, label]) => ({ value, label })),
 ];
 
 export default function ContactForm() {
@@ -22,6 +21,8 @@ export default function ContactForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const turnstile = useTurnstile();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,14 +39,18 @@ export default function ContactForm() {
       return;
     }
 
+    if (turnstile.isPending) {
+      setError(TURNSTILE_PENDING_MESSAGE);
+      return;
+    }
+
     setSubmitting(true);
     try {
-      // In production, wire this to a real API route or email service.
-      // For now, simulate a short network delay.
-      await new Promise(res => setTimeout(res, 800));
+      await apiClient.post('/contact', { name, email, subject, message, turnstileToken: turnstile.token });
       setSubmitted(true);
-    } catch {
-      setError('Something went wrong. Please try again or email us directly.');
+    } catch (err) {
+      setError(getAuthError(err));
+      turnstile.reset();
     } finally {
       setSubmitting(false);
     }
@@ -120,9 +125,12 @@ export default function ContactForm() {
           value={message}
           onChange={e => setMessage(e.target.value)}
           rows={6}
+          maxLength={MAX_MESSAGE_CHARS}
           required
         />
       </div>
+
+      {turnstile.widget}
 
       {error && <p className={page.contactError} role="alert">{error}</p>}
 

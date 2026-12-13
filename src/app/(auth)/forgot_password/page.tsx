@@ -12,11 +12,13 @@ import {
 } from '@/libs/validations/auth';
 import { Button, Input, FormField, Logo } from '@/components/ui';
 import { forgotPassword, getAuthError } from '@/services/authService';
+import { useTurnstile, TURNSTILE_PENDING_MESSAGE } from '@/components/Turnstile';
 import styles from '@/styles/layouts/auth-layout.module.scss';
 
 export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const turnstile = useTurnstile();
 
   const {
     register,
@@ -29,11 +31,16 @@ export default function ForgotPasswordPage() {
 
   async function onSubmit(values: ForgotPasswordFormValues) {
     setServerError(null);
+    if (turnstile.isPending) {
+      setServerError(TURNSTILE_PENDING_MESSAGE);
+      return;
+    }
     try {
-      await forgotPassword(values);
+      await forgotPassword(values, turnstile.token);
       setSent(true);
     } catch (err) {
       setServerError(getAuthError(err));
+      turnstile.reset();
     }
   }
 
@@ -116,6 +123,8 @@ export default function ForgotPasswordPage() {
             {...register('email')}
           />
         </FormField>
+
+        {turnstile.widget}
 
         <Button
           type="submit"

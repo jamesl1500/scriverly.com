@@ -9,11 +9,13 @@ import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { loginSchema, type LoginFormValues } from '@/libs/validations/auth';
 import { Button, Input, FormField, Logo } from '@/components/ui';
 import { loginUser, getAuthError } from '@/services/authService';
+import { useTurnstile, TURNSTILE_PENDING_MESSAGE } from '@/components/Turnstile';
 import styles from '@/styles/layouts/auth-layout.module.scss';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const turnstile = useTurnstile();
 
   const {
     register,
@@ -25,14 +27,19 @@ export default function LoginPage() {
 
   async function onSubmit(values: LoginFormValues) {
     setServerError(null);
+    if (turnstile.isPending) {
+      setServerError(TURNSTILE_PENDING_MESSAGE);
+      return;
+    }
     try {
-      await loginUser(values);
+      await loginUser(values, turnstile.token);
       // Full navigation, not router.push: the client router may have cached
       // a prefetched /dashboard that redirected to /login while logged out,
       // which bounced users back to the login page until they signed in twice.
       window.location.assign('/dashboard');
     } catch (err) {
       setServerError(getAuthError(err));
+      turnstile.reset();
     }
   }
 
@@ -118,6 +125,8 @@ export default function LoginPage() {
             {...register('password')}
           />
         </FormField>
+
+        {turnstile.widget}
 
         <Button
           type="submit"

@@ -28,18 +28,18 @@ export function getAuthError(err: unknown): string {
   );
 }
 
-export async function loginUser(values: LoginFormValues) {
-  const { data } = await apiClient.post('/auth/login', values);
+export async function loginUser(values: LoginFormValues, turnstileToken?: string) {
+  const { data } = await apiClient.post('/auth/login', { ...values, turnstileToken });
   return data;
 }
 
-export async function signupUser(values: SignupFormValues, attribution?: SignupAttribution) {
-  const { data } = await apiClient.post('/auth/signup', { ...values, ...attribution });
+export async function signupUser(values: SignupFormValues, extra?: SignupAttribution & { turnstileToken?: string }) {
+  const { data } = await apiClient.post('/auth/signup', { ...values, ...extra });
   return data;
 }
 
-export async function forgotPassword(values: ForgotPasswordFormValues) {
-  const { data } = await apiClient.post('/auth/forgot-password', values);
+export async function forgotPassword(values: ForgotPasswordFormValues, turnstileToken?: string) {
+  const { data } = await apiClient.post('/auth/forgot-password', { ...values, turnstileToken });
   return data;
 }
 
@@ -48,7 +48,7 @@ export async function resetPassword(values: ResetPasswordFormValues) {
   return data;
 }
 
-export async function resendVerification(email: string) {
-  const { data } = await apiClient.post('/auth/resend-verification', { email });
+export async function resendVerification(email: string, turnstileToken?: string) {
+  const { data } = await apiClient.post('/auth/resend-verification', { email, turnstileToken });
   return data;
 }

@@ -6,6 +6,7 @@ import {
   handleSupabaseAuthError,
 } from '@/libs/apiHelpers';
 import { forgotPasswordSchema } from '@/libs/validations/auth';
+import { verifyTurnstile } from '@/libs/turnstile';
 import { AuthError } from '@supabase/supabase-js';
 import { ZodError } from 'zod';
 
@@ -13,6 +14,9 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { email } = forgotPasswordSchema.parse(body);
+
+    const blocked = await verifyTurnstile(request, body);
+    if (blocked) return blocked;
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL;
     if (!appUrl) {
